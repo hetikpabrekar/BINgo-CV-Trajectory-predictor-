@@ -1,0 +1,9 @@
+{
+  "width": 1280,
+  "height": 720,
+  "squares_x": 12,
+  "squares_y": 8,
+  "square_length_m": 0.044,
+  "marker_length_m": 0.032,
+  "dictionary": "DICT_4X4_50"
+}
