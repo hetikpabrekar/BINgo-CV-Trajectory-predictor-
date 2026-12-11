@@ -247,6 +247,8 @@ def save_flash(res, path, dup, fps):
     out = dict(offset_ms=res["mean_frames"] * res["dt_ms"], offset_median_ms=res["median_frames"] * res["dt_ms"],
                std_ms=res["std_frames"] * res["dt_ms"], sem_ms=res["sem_frames"] * res["dt_ms"],
                min_ms=res["min_frames"] * res["dt_ms"], max_ms=res["max_frames"] * res["dt_ms"],
+               drift_range_ms=res["drift_range_frames"] * res["dt_ms"],
+               chunk_means_ms=[v * res["dt_ms"] for v in res["chunk_means_frames"]],
                drifting=res["drifting"], n_edges=res["n"], frame_dt_ms=res["dt_ms"], composite_fps=fps,
                duplicate_fraction_left=dup[0], duplicate_fraction_right=dup[1],
                meaning="positive = right (cam1) image is OLDER than the left (cam0) image by offset_ms; "
