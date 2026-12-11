@@ -74,7 +74,7 @@ For the detailed coordinate conventions and data flow, see [docs/SYSTEM_OVERVIEW
 | `RUN_SHEET.md` | Ordered physical setup, calibration, validation, and run procedure. |
 | `stereo_charuco_calibration_split.npz` | Saved stereo calibration artifact. |
 | `bingo_world_frame_split.npz` | Saved world-frame artifact. |
-| `yolov8_model/weights/best.pt` | Detector checkpoint used by the live tracker by default. |
+| External YOLO checkpoint | Supplied separately by the user with `--model`; model weights and third-party training artifacts are not distributed in this repository. |
 
 The `.npz` files are setup-specific calibration artifacts. Recreate or verify them whenever the camera geometry, image resolution, focus, or physical setup changes. The world-frame artifact stores a fingerprint of the stereo calibration and is rejected if loaded with a different calibration, even when the image resolution is unchanged. Re-run `define_world_frame_split.py` after changing the stereo calibration.
 
@@ -178,16 +178,18 @@ The flash test checks whether the inter-camera timing offset is stable. The spee
 ### 7. Run live tracking
 
 ```bash
-python3 live_tracker_split.py --cam 1 --device mps
+python3 live_tracker_split.py --cam 1 --model /path/to/ball_detector.pt --device mps
 ```
 
 The live application displays detections and filtered positions in the two camera views, a top-down view, and predicted landing/catch markers. Press **Q** to quit and save, or **R** to reset the tracker.
 
-The tracker expects these files by default:
+The tracker requires these setup files:
 
 - `stereo_charuco_calibration_split.npz`
 - `bingo_world_frame_split.npz`
-- `yolov8_model/weights/best.pt`
+- A locally available YOLO checkpoint supplied explicitly with `--model`.
+
+The repository does not include detector weights. Obtain a checkpoint from a source whose usage and redistribution terms you have verified.
 
 The timing-offset file is optional but recommended when available. Check the script's `--help` output for supported options, including an alternate model path.
 
@@ -244,7 +246,7 @@ No accuracy, latency, or frame-rate claim is made here without a corresponding e
 
 ## Third-party model and attribution
 
-The live tracker loads a YOLOv8 checkpoint from `yolov8_model/weights/best.pt` by default. The repository's historical notes and the project's recollection associate the detector/data lineage with the **flatypus Trash** project and its Roboflow dataset. The exact identity of the checkpoint binary has not yet been independently verified.
+The live tracker accepts a YOLO checkpoint through the required `--model` argument. No detector weights or copied training/validation images are distributed in this repository. Earlier project notes associated the detector/data lineage with the **flatypus Trash** project and its Roboflow dataset, but the exact checkpoint identity and redistribution terms were not independently verified.
 
 See [docs/THIRD_PARTY_MODELS.md](docs/THIRD_PARTY_MODELS.md) for attribution, provenance limits, and licensing notes. BINgo's engineering contribution is the stereo acquisition/calibration, 3D reconstruction, state estimation, trajectory prediction, and experimental evaluation pipeline; this repository does not claim authorship of the upstream detector or dataset.
 
