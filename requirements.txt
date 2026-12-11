@@ -1,0 +1,10 @@
+# Core numerical and scientific computing
+numpy
+scipy
+matplotlib
+
+# Computer vision with ArUco / ChArUco support
+opencv-contrib-python
+
+# YOLO inference
+ultralytics
