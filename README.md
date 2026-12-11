@@ -54,7 +54,7 @@ Phone camera 1 ─┘                                  │
 | Trajectory propagation | Integrates gravity with optional quadratic aerodynamic drag. |
 | Evaluation | Compares predicted horizontal landing coordinates with measured or hindsight-derived landing locations. |
 
-For the detailed coordinate conventions and data flow, see [docs/SYSTEM_OVERVIEW.md](docs/SYSTEM_OVERVIEW.md). The estimator, gating, and trajectory equations are documented in [docs/ALGORITHMS.md](docs/ALGORITHMS.md).
+For the detailed coordinate conventions and data flow, see [docs/SYSTEM_OVERVIEW.md](docs/SYSTEM_OVERVIEW.md). The estimator, gating, and trajectory equations are documented in [docs/ALGORITHMS.md](docs/ALGORITHMS.md). Third-party detector provenance and licensing notes are in [docs/THIRD_PARTY_MODELS.md](docs/THIRD_PARTY_MODELS.md), and the distinction between maintained code and historical artifacts is in [docs/ARCHIVE_GUIDE.md](docs/ARCHIVE_GUIDE.md).
 
 ## Repository guide
 
