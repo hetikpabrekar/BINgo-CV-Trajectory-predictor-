@@ -21,6 +21,7 @@ Conventions (kept from your earlier scripts so nothing downstream changes meanin
 """
 
 from dataclasses import dataclass
+import hashlib
 import time
 
 import cv2
@@ -53,6 +54,19 @@ class Calibration:
     @property
     def baseline_m(self):
         return float(np.linalg.norm(self.T))
+
+    @property
+    def fingerprint(self):
+        """Stable identifier for the complete stereo geometry and image scale."""
+        digest = hashlib.sha256()
+        arrays = (self.K0, self.d0, self.K1, self.d1, self.R, self.T)
+        for value in arrays:
+            array = np.ascontiguousarray(np.asarray(value, dtype="<f8"))
+            digest.update(str(array.shape).encode("ascii"))
+            digest.update(array.tobytes())
+        digest.update(np.asarray(self.size, dtype="<i8").tobytes())
+        digest.update(np.asarray([self.square_m], dtype="<f8").tobytes())
+        return digest.hexdigest()
 
 
 def load_calibration(path=DEFAULT_CALIBRATION):
@@ -270,6 +284,7 @@ class WorldFrame:
         np.savez(path, R_cam0_from_world=self.R_c0w, t_cam0_from_world=self.t_c0w.reshape(3, 1),
                  image_size=np.array(calib.size), square_length_m=np.array([calib.square_m]),
                  calibration_file=calib.path,
+                 calibration_fingerprint=np.array([calib.fingerprint]),
                  convention="p_cam0 = R @ p_world + t; world Z points into the floor; "
                             "height = -Z; origin = outer corner of the floor board",
                  **(extra or {}))
@@ -283,7 +298,13 @@ class WorldFrame:
         if "R_cam0_from_world" not in w.files:
             raise SystemExit(f"'{path}' is from the OLD pipeline (it has no cam0 pose). "
                              "Run define_world_frame_split.py to make a new one.")
-        if calib is not None and tuple(int(v) for v in w["image_size"]) != tuple(calib.size):
-            raise SystemExit("World frame and calibration have different image sizes. Redo the world frame.")
+        if calib is not None:
+            if tuple(int(v) for v in w["image_size"]) != tuple(calib.size):
+                raise SystemExit("World frame and calibration have different image sizes. Redo the world frame.")
+            if "calibration_fingerprint" not in w.files:
+                raise SystemExit("World frame has no stereo-calibration fingerprint. Re-run define_world_frame_split.py to bind it to the current calibration.")
+            saved_fingerprint = str(np.asarray(w["calibration_fingerprint"]).reshape(-1)[0])
+            if saved_fingerprint != calib.fingerprint:
+                raise SystemExit("World frame was created with a different stereo calibration. Re-run define_world_frame_split.py.")
         return WorldFrame(w["R_cam0_from_world"].astype(np.float64),
                           w["t_cam0_from_world"].astype(np.float64).reshape(3))
