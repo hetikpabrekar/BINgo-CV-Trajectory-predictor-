@@ -205,10 +205,12 @@ class Tracker:
         if det is None:
             return None, 0.0, False, "no detection"
         xyz, err = bc.triangulate(self.calib, [det[0]], [det[1]])
+        e = float(err[0])
+        if not np.all(np.isfinite(xyz[0])) or not np.isfinite(e):
+            return np.full(3, np.nan), e, False, "invalid triangulation"
         self._depth = float(xyz[0, 2])
         x, y, h = self.world.to_xyh(xyz)
         p = np.array([x[0], y[0], h[0]])
-        e = float(err[0])
         if xyz[0, 2] <= 0:
             return p, e, False, "behind camera"
         if e > self.max_reproj:
