@@ -6,6 +6,16 @@ The project was developed as an engineering system rather than a standalone dete
 
 > **Project status:** Research / prototype implementation. Follow the run sheet in [RUN_SHEET.md](RUN_SHEET.md) and verify the acceptance checks on the physical setup before relying on predictions.
 
+## Demo
+
+<p align="center">
+  <img src="bingo-catching-simulation.gif" width="850" alt="BINgo end-to-end catching simulation showing stereo camera views and the 3D tracking visualization">
+</p>
+
+<p align="center">
+  <em>End-to-end catching simulation with stereo camera views and 3D tracking visualization.</em>
+</p>
+
 ## What the system does
 
 1. Acquires two phone-camera views through an OBS side-by-side virtual-camera feed.
