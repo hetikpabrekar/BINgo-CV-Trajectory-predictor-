@@ -26,7 +26,7 @@ $$
 \mathbf{z}_k = [X_k,Y_k,H_k]^T.
 $$
 
-The measurement standard deviation begins with the configured metric noise $\sigma_m$. The implementation increases it using the reprojection error and estimated depth, and accounts for residual camera timing uncertainty approximately in proportion to estimated speed:
+The measurement standard deviation begins with the configured metric noise $\sigma_m$. The implementation increases it using the reprojection error and estimated depth, and accounts for residual camera timing uncertainty approximately in proportion to estimated speed. The tracker estimates an offset and assigns the composite frame the midpoint time of the two views; it does not warp or motion-compensate the two image detections to a common capture instant before triangulation. The timing term is therefore an uncertainty allowance, not a correction for the full geometric bias caused by asynchronous observations:
 
 $$
 \sigma_{\mathrm{eff}}^2
