@@ -1,0 +1,3 @@
+# Minimal dependencies required by the automated geometry/tracking tests
+numpy
+opencv-contrib-python

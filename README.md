@@ -1,6 +1,6 @@
 # BINgo — Stereo Vision Ball Tracking and 3D Trajectory Prediction
 
-BINgo is a real-time computer-vision system that estimates the three-dimensional flight of a thrown ball and predicts its landing location. It combines two synchronized camera views, stereo geometry, object detection, state estimation, and forward trajectory simulation in a single measurement pipeline.
+BINgo is a real-time computer-vision system that estimates the three-dimensional flight of a thrown ball and predicts its landing location. It combines two camera views with timing-offset estimation, stereo geometry, object detection, state estimation, and forward trajectory simulation in a single measurement pipeline.
 
 The project was developed as an engineering system rather than a standalone detector: camera timing and calibration are treated as part of the measurement model, reconstructed positions are filtered over time, and predicted landings can be evaluated against measured outcomes.
 
@@ -54,7 +54,7 @@ Phone camera 1 ─┘                                  │
 | Trajectory propagation | Integrates gravity with optional quadratic aerodynamic drag. |
 | Evaluation | Compares predicted horizontal landing coordinates with measured or hindsight-derived landing locations. |
 
-For the detailed coordinate conventions and data flow, see [docs/SYSTEM_OVERVIEW.md](docs/SYSTEM_OVERVIEW.md).
+For the detailed coordinate conventions and data flow, see [docs/SYSTEM_OVERVIEW.md](docs/SYSTEM_OVERVIEW.md). The estimator, gating, and trajectory equations are documented in [docs/ALGORITHMS.md](docs/ALGORITHMS.md). Third-party detector provenance and licensing notes are in [docs/THIRD_PARTY_MODELS.md](docs/THIRD_PARTY_MODELS.md), and the distinction between maintained code and historical artifacts is in [docs/ARCHIVE_GUIDE.md](docs/ARCHIVE_GUIDE.md).
 
 ## Repository guide
 
@@ -74,9 +74,13 @@ For the detailed coordinate conventions and data flow, see [docs/SYSTEM_OVERVIEW
 | `RUN_SHEET.md` | Ordered physical setup, calibration, validation, and run procedure. |
 | `stereo_charuco_calibration_split.npz` | Saved stereo calibration artifact. |
 | `bingo_world_frame_split.npz` | Saved world-frame artifact. |
-| `yolov8_model/weights/best.pt` | Detector checkpoint used by the live tracker by default. |
+| External YOLO checkpoint | Supplied separately by the user with `--model`; model weights and third-party training artifacts are not distributed in this repository. |
 
-The `.npz` files are setup-specific calibration artifacts. Recreate or verify them whenever the camera geometry, image resolution, focus, or physical setup changes.
+The `.npz` files are setup-specific calibration artifacts. Recreate or verify them whenever the camera geometry, image resolution, focus, or physical setup changes. The world-frame artifact stores a fingerprint of the stereo calibration and is rejected if loaded with a different calibration, even when the image resolution is unchanged. Re-run `define_world_frame_split.py` after changing the stereo calibration.
+
+## Camera timing limitation
+
+The tracker estimates a timing offset between the two camera views, uses the midpoint of their capture times for the state update, and increases measurement uncertainty according to the residual timing uncertainty and estimated ball speed. It does **not** motion-compensate each image detection to a common instant before triangulation. A moving ball can therefore still produce a biased stereo point when the two views are captured at different times. Treat the timing model as an uncertainty mitigation, not complete asynchronous-camera compensation.
 
 ## Hardware and software
 
@@ -107,6 +111,16 @@ python3 -m pip install -r requirements.txt
 ```
 
 If OpenCV or NumPy are not already available in the environment, install compatible builds as well. On macOS, the live camera code uses OpenCV's AVFoundation capture backend. The `--device mps` option is intended for supported Apple Silicon systems; use a device option supported by your own PyTorch installation.
+
+## Run the regression tests
+
+The tracking core includes numerical checks for ballistic landing prediction, catch-height crossing, drag response, gravity propagation, and Kalman covariance stability.
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the same test suite on pushes to the project branches and on pull requests targeting `main`.
 
 ## Setup and execution
 
@@ -164,16 +178,18 @@ The flash test checks whether the inter-camera timing offset is stable. The spee
 ### 7. Run live tracking
 
 ```bash
-python3 live_tracker_split.py --cam 1 --device mps
+python3 live_tracker_split.py --cam 1 --model /path/to/ball_detector.pt --device mps
 ```
 
 The live application displays detections and filtered positions in the two camera views, a top-down view, and predicted landing/catch markers. Press **Q** to quit and save, or **R** to reset the tracker.
 
-The tracker expects these files by default:
+The tracker requires these setup files:
 
 - `stereo_charuco_calibration_split.npz`
 - `bingo_world_frame_split.npz`
-- `yolov8_model/weights/best.pt`
+- A locally available YOLO checkpoint supplied explicitly with `--model`.
+
+The repository does not include detector weights. Obtain a checkpoint from a source whose usage and redistribution terms you have verified.
 
 The timing-offset file is optional but recommended when available. Check the script's `--help` output for supported options, including an alternate model path.
 
@@ -197,15 +213,15 @@ For the complete acceptance criteria and the order in which checks must be perfo
 
 The project uses a floor-aligned world frame with position
 
-[
+$$
 \mathbf{p} = [X,\;Y,\;H]^T
-]
+$$
 
-where (X) and (Y) lie along the floor and (H) is height above the floor. Distances are represented in metres. The tracking state is
+where $X$ and $Y$ lie along the floor and $H$ is height above the floor. Distances are represented in metres. The tracking state is
 
-[
+$$
 \mathbf{x} = [X,\;Y,\;H,\;v_X,\;v_Y,\;v_H]^T.
-]
+$$
 
 The filter uses a constant-velocity state transition with gravity as a known acceleration input. The trajectory predictor separately integrates the state forward until the ball centre reaches the configured ball radius above the floor. With drag disabled, the motion is ballistic; with drag enabled, the implementation uses a quadratic velocity-dependent term.
 
@@ -230,7 +246,7 @@ No accuracy, latency, or frame-rate claim is made here without a corresponding e
 
 ## Third-party model and attribution
 
-The live tracker loads a YOLOv8 checkpoint from `yolov8_model/weights/best.pt` by default. The repository's historical notes and the project's recollection associate the detector/data lineage with the **flatypus Trash** project and its Roboflow dataset. The exact identity of the checkpoint binary has not yet been independently verified.
+The live tracker accepts a YOLO checkpoint through the required `--model` argument. No detector weights or copied training/validation images are distributed in this repository. Earlier project notes associated the detector/data lineage with the **flatypus Trash** project and its Roboflow dataset, but the exact checkpoint identity and redistribution terms were not independently verified.
 
 See [docs/THIRD_PARTY_MODELS.md](docs/THIRD_PARTY_MODELS.md) for attribution, provenance limits, and licensing notes. BINgo's engineering contribution is the stereo acquisition/calibration, 3D reconstruction, state estimation, trajectory prediction, and experimental evaluation pipeline; this repository does not claim authorship of the upstream detector or dataset.
 

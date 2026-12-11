@@ -91,9 +91,14 @@ class KalmanBall:
 
     def update(self, z, sigma_m):
         y, S, H = self.innovation(z, sigma_m)
-        K = self.P @ H.T @ np.linalg.inv(S)
+        R = np.eye(3) * sigma_m ** 2
+        K = np.linalg.solve(S, H @ self.P).T
         self.x = self.x + K @ y
-        self.P = (np.eye(6) - K @ H) @ self.P
+
+        # Joseph form is more numerically robust than (I - K H) P.
+        I_KH = np.eye(6) - K @ H
+        self.P = I_KH @ self.P @ I_KH.T + K @ R @ K.T
+        self.P = 0.5 * (self.P + self.P.T)
 
     @property
     def p(self):
@@ -200,10 +205,12 @@ class Tracker:
         if det is None:
             return None, 0.0, False, "no detection"
         xyz, err = bc.triangulate(self.calib, [det[0]], [det[1]])
+        e = float(err[0])
+        if not np.all(np.isfinite(xyz[0])) or not np.isfinite(e):
+            return np.full(3, np.nan), e, False, "invalid triangulation"
         self._depth = float(xyz[0, 2])
         x, y, h = self.world.to_xyh(xyz)
         p = np.array([x[0], y[0], h[0]])
-        e = float(err[0])
         if xyz[0, 2] <= 0:
             return p, e, False, "behind camera"
         if e > self.max_reproj:

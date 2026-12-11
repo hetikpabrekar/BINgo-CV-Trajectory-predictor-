@@ -21,6 +21,7 @@ Conventions (kept from your earlier scripts so nothing downstream changes meanin
 """
 
 from dataclasses import dataclass
+import hashlib
 import time
 
 import cv2
@@ -53,6 +54,19 @@ class Calibration:
     @property
     def baseline_m(self):
         return float(np.linalg.norm(self.T))
+
+    @property
+    def fingerprint(self):
+        """Stable identifier for the complete stereo geometry and image scale."""
+        digest = hashlib.sha256()
+        arrays = (self.K0, self.d0, self.K1, self.d1, self.R, self.T)
+        for value in arrays:
+            array = np.ascontiguousarray(np.asarray(value, dtype="<f8"))
+            digest.update(str(array.shape).encode("ascii"))
+            digest.update(array.tobytes())
+        digest.update(np.asarray(self.size, dtype="<i8").tobytes())
+        digest.update(np.asarray([self.square_m], dtype="<f8").tobytes())
+        return digest.hexdigest()
 
 
 def load_calibration(path=DEFAULT_CALIBRATION):
@@ -140,14 +154,21 @@ def triangulate(calib, p0, p1):
     P0 = np.hstack([np.eye(3), np.zeros((3, 1))])
     P1 = np.hstack([calib.R, calib.T.reshape(3, 1)])
     h = cv2.triangulatePoints(P0, P1, n0, n1)
-    xyz = (h[:3] / h[3]).T
+    w = h[3]
+    valid = np.all(np.isfinite(h), axis=0) & (np.abs(w) > 1e-12)
+    xyz = np.full((len(w), 3), np.nan, dtype=np.float64)
+    err = np.full(len(w), np.nan, dtype=np.float64)
+    xyz[valid] = (h[:3, valid] / w[valid]).T
 
-    rv, _ = cv2.Rodrigues(calib.R)
-    q0, _ = cv2.projectPoints(xyz.reshape(-1, 1, 3), np.zeros(3), np.zeros(3), calib.K0, calib.d0)
-    q1, _ = cv2.projectPoints(xyz.reshape(-1, 1, 3), rv, calib.T.reshape(3, 1), calib.K1, calib.d1)
-    e0 = np.linalg.norm(q0.reshape(-1, 2) - p0.reshape(-1, 2), axis=1)
-    e1 = np.linalg.norm(q1.reshape(-1, 2) - p1.reshape(-1, 2), axis=1)
-    return xyz, np.maximum(e0, e1)
+    if np.any(valid):
+        rv, _ = cv2.Rodrigues(calib.R)
+        points = xyz[valid].reshape(-1, 1, 3)
+        q0, _ = cv2.projectPoints(points, np.zeros(3), np.zeros(3), calib.K0, calib.d0)
+        q1, _ = cv2.projectPoints(points, rv, calib.T.reshape(3, 1), calib.K1, calib.d1)
+        e0 = np.linalg.norm(q0.reshape(-1, 2) - p0.reshape(-1, 2)[valid], axis=1)
+        e1 = np.linalg.norm(q1.reshape(-1, 2) - p1.reshape(-1, 2)[valid], axis=1)
+        err[valid] = np.maximum(e0, e1)
+    return xyz, err
 
 
 # =====================================================================
@@ -263,6 +284,7 @@ class WorldFrame:
         np.savez(path, R_cam0_from_world=self.R_c0w, t_cam0_from_world=self.t_c0w.reshape(3, 1),
                  image_size=np.array(calib.size), square_length_m=np.array([calib.square_m]),
                  calibration_file=calib.path,
+                 calibration_fingerprint=np.array([calib.fingerprint]),
                  convention="p_cam0 = R @ p_world + t; world Z points into the floor; "
                             "height = -Z; origin = outer corner of the floor board",
                  **(extra or {}))
@@ -276,7 +298,13 @@ class WorldFrame:
         if "R_cam0_from_world" not in w.files:
             raise SystemExit(f"'{path}' is from the OLD pipeline (it has no cam0 pose). "
                              "Run define_world_frame_split.py to make a new one.")
-        if calib is not None and tuple(int(v) for v in w["image_size"]) != tuple(calib.size):
-            raise SystemExit("World frame and calibration have different image sizes. Redo the world frame.")
+        if calib is not None:
+            if tuple(int(v) for v in w["image_size"]) != tuple(calib.size):
+                raise SystemExit("World frame and calibration have different image sizes. Redo the world frame.")
+            if "calibration_fingerprint" not in w.files:
+                raise SystemExit("World frame has no stereo-calibration fingerprint. Re-run define_world_frame_split.py to bind it to the current calibration.")
+            saved_fingerprint = str(np.asarray(w["calibration_fingerprint"]).reshape(-1)[0])
+            if saved_fingerprint != calib.fingerprint:
+                raise SystemExit("World frame was created with a different stereo calibration. Re-run define_world_frame_split.py.")
         return WorldFrame(w["R_cam0_from_world"].astype(np.float64),
                           w["t_cam0_from_world"].astype(np.float64).reshape(3))

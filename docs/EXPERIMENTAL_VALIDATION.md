@@ -50,9 +50,9 @@ Collect throws using the final calibrated setup. For each throw, retain the fram
 
 The evaluator reports horizontal landing error at selected lead times before landing. For a predicted point ((x_p,y_p)) and measured landing point ((x_g,y_g)), the horizontal error is
 
-[
+$$
 e = \sqrt{(x_p-x_g)^2+(y_p-y_g)^2}.
-]
+$$
 
 Report errors in centimetres and state the lead time used. Include the number of throws contributing to each statistic; predictions may not exist at every requested lead time.
 
