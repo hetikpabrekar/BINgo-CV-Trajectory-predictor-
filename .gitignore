@@ -1,28 +1,30 @@
+# Python
 __pycache__/
+*.py[cod]
 .venv/
-bingo-clean/
+venv/
+.env
+
+# macOS / editors
+.DS_Store
+.vscode/
+
+# Local calibration captures and diagnostics
 calib*/
 calib_split/
 diag_out/
+*.before_adjust.npz
+
+# Local outputs
 *.png
 track_log*.csv
 known_points_report.csv
-*.before_adjust.npz
-.DS_Store
-/.vscode
 target_0.txt
 target_1.txt
-.env
-node_modules
-__pycache__
 
 # Large video recordings
 *.mov
 *.mp4
 
-# Python cache
-__pycache__/
-*.pyc
-
-# macOS
-.DS_Store
+# JavaScript tooling (if used by archived utilities)
+node_modules/
