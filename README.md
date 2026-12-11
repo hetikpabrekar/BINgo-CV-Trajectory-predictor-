@@ -103,7 +103,7 @@ The code uses Python and the following main libraries:
 Install the dependencies in your Python environment. The original run sheet specifies:
 
 ```bash
-python3 -m pip install ultralytics matplotlib scipy
+python3 -m pip install -r requirements.txt
 ```
 
 If OpenCV or NumPy are not already available in the environment, install compatible builds as well. On macOS, the live camera code uses OpenCV's AVFoundation capture backend. The `--device mps` option is intended for supported Apple Silicon systems; use a device option supported by your own PyTorch installation.
