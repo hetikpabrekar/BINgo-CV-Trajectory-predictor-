@@ -207,15 +207,15 @@ For the complete acceptance criteria and the order in which checks must be perfo
 
 The project uses a floor-aligned world frame with position
 
-$
+$$
 \mathbf{p} = [X,\;Y,\;H]^T
-$
+$$
 
-where (X) and (Y) lie along the floor and (H) is height above the floor. Distances are represented in metres. The tracking state is
+where $X$ and $Y$ lie along the floor and $H$ is height above the floor. Distances are represented in metres. The tracking state is
 
-$
+$$
 \mathbf{x} = [X,\;Y,\;H,\;v_X,\;v_Y,\;v_H]^T.
-$
+$$
 
 The filter uses a constant-velocity state transition with gravity as a known acceleration input. The trajectory predictor separately integrates the state forward until the ball centre reaches the configured ball radius above the floor. With drag disabled, the motion is ballistic; with drag enabled, the implementation uses a quadratic velocity-dependent term.
 
