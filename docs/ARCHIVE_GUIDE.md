@@ -22,7 +22,7 @@ Run these from the repository root and follow the acceptance sequence in RUN_SHE
 | old/ | Earlier camera pipelines, calibration/validation tools, CSV logs, old visualizers, sample videos, and historical project notes | Retain as a historical archive. Do not import these modules into the current pipeline without porting and testing them. |
 | .deprecated/ | Early single-camera prototypes, image-processing experiments, and sample media | Retain temporarily as development history; candidates for removal after confirming no presentation/demo value. |
 | OBS/ | Camera identification, OBS capture tests, and earlier calibration diagnostics | Retain as optional troubleshooting utilities. Some scripts use platform-specific camera backends and hard-coded assumptions; verify before running. |
-| runs/detect/predict*/ | YOLO-generated annotated image/video outputs | Generated artifacts, not required by the live tracker. Existing examples are retained for now; new inference output should remain untracked. |
+| runs/detect/ | README describing locally generated YOLO inference outputs | Personal test images and video were removed from the rewritten branch histories. New inference output is ignored and should remain local unless a reviewed, non-sensitive example is deliberately added elsewhere. |
 | yolov8_model/ | Active default checkpoint plus training configuration, CSV log, plots, and training/validation samples | Preserve until checkpoint provenance, redistribution rights, and useful portfolio figures are resolved. |
 | yolov8_model_v2/ | Second checkpoint and a longer training run's configuration, CSV log, plots, and samples | Preserve until its role and provenance are verified. It is not the live tracker's default model path. |
 
