@@ -87,7 +87,3 @@ class KalmanBallTests(unittest.TestCase):
         self.assertTrue(np.allclose(kf.P, kf.P.T, atol=1e-12))
         self.assertGreaterEqual(float(np.linalg.eigvalsh(kf.P).min()), -1e-12)
         self.assertTrue(np.all(np.isfinite(kf.x)))
-
-
-if __exec__:
-    pass
