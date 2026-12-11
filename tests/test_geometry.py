@@ -45,6 +45,14 @@ class StereoGeometryTests(unittest.TestCase):
         self.assertTrue(np.allclose(reconstructed[0], point_cam0, atol=1e-6))
         self.assertLess(float(reprojection_error[0]), 1e-6)
 
+    def test_parallel_rays_are_marked_invalid(self):
+        pixel = np.array([[640.0, 360.0]], dtype=np.float64)
+
+        reconstructed, reprojection_error = bc.triangulate(self.calib, pixel, pixel)
+
+        self.assertFalse(np.all(np.isfinite(reconstructed[0])))
+        self.assertFalse(np.isfinite(reprojection_error[0]))
+
     def test_world_frame_maps_camera_point_to_floor_coordinates(self):
         rotation = np.eye(3, dtype=np.float64)
         translation = np.array([1.0, 2.0, 3.0], dtype=np.float64)
