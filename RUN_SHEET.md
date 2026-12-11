@@ -8,7 +8,7 @@ Rebuild the setup first (final phone positions, focus 0.74, exposure locked, tap
 | # | Command | Pass looks like | Note down |
 |---|---------|-----------------|-----------|
 | 1 | python3 check_split_camera.py --cam 1 | both halves green when static; safe zone known | any red/flicker |
-| 2 | python3 capture_split_charuco.py --cam 1 --out calib_v2 | ~60-80 pairs, all "need:" items ticked | pair count |cl
+| 2 | python3 capture_split_charuco.py --cam 1 --out calib_v2 | ~60-80 pairs, all "need:" items ticked | pair count
 | 3 | python3 calibrate_split_charuco.py --dir calib_v2 --out stereo_charuco_calibration_split.npz | held-out error < ~1 px | the RESULT block |
 | 4 | python3 define_world_frame_split.py --cam 1 | phone disagreement < 30 mm / 3 deg; lens heights match tape within 3-5 cm | disagreement, heights vs tape |
 | 5 | python3 check_known_points_split.py --cam 1 --points "x,y; x,y; ..." (6-10 tape-measured points, cm) | RMS <= 5 cm, no SCALE/ROTATION/TILT/SIGN note | the RESULT block + notes |
