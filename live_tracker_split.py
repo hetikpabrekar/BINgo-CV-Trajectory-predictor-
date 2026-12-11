@@ -186,17 +186,28 @@ def load_timing(path, disabled):
               "camera offset." if not disabled else "Timing: disabled.")
         return 0.0, None
     d = json.loads(Path(path).read_text())
-    off = d["offset_ms"] / 1000.0
-    unc = None
+    off = float(d["offset_ms"]) / 1000.0
+    sem_ms = d.get("sem_ms")
+    if sem_ms is None:
+        std_ms = float(d.get("std_ms", 0.0))
+        n_edges = max(int(d.get("n_edges", 1)), 1)
+        sem_ms = std_ms / np.sqrt(n_edges)
+    sem_s = max(0.0, float(sem_ms)) / 1000.0
+
     if d.get("drifting"):
         drift_range_ms = d.get("drift_range_ms")
         if drift_range_ms is None:
-            drift_range_ms = d["max_ms"] - d["min_ms"]
-        unc = max(0.0, float(drift_range_ms)) / 2000.0
+            drift_range_ms = float(d["max_ms"]) - float(d["min_ms"])
+        drift_unc_s = max(0.0, float(drift_range_ms)) / 2000.0
+        unc = float(np.hypot(sem_s, drift_unc_s))
         print(f"Timing: offset {d['offset_ms']:+.1f} ms but it DRIFTS "
-              f"(grouped range {drift_range_ms:.1f} ms); position noise is increased accordingly.")
+              f"(grouped range {drift_range_ms:.1f} ms); residual timing uncertainty "
+              f"is approximately {1000 * unc:.2f} ms.")
     else:
-        print(f"Timing: right image older by {d['offset_ms']:+.1f} ms (applied as half-offset on the time stamps).")
+        unc = sem_s
+        print(f"Timing: right image older by {d['offset_ms']:+.1f} ms "
+              f"(applied as half-offset on the time stamps); offset standard error "
+              f"is {1000 * unc:.2f} ms.")
     return off, unc
 
 
