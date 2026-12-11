@@ -1,7 +1,7 @@
 # BINgo run sheet (OBS split feed, --cam 1 = OBS Virtual Camera)
 
-Put every file of this folder in ONE folder, and run from there. Your YOLO weights stay at
-yolov8_model/weights/best.pt (or pass --model). Install once:  pip install ultralytics matplotlib scipy
+Keep the project files together and run commands from the repository root. The live tracker uses
+yolov8_model/weights/best.pt by default (or pass --model). Install once:  python3 -m pip install -r requirements.txt
 
 Rebuild the setup first (final phone positions, focus 0.74, exposure locked, tape marks on the floor).
 
