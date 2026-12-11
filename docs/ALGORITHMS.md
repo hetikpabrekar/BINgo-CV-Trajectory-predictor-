@@ -1,6 +1,6 @@
 # Tracking and prediction algorithms
 
-This document describes the algorithms implemented in \`bingo_tracking.py\` and the stereo association used by \`live_tracker_split.py\`. The equations use the project's floor-aligned coordinates $(X,Y,H)$, where $H$ is height above the floor and positive upward.
+This document describes the algorithms implemented in `bingo_tracking.py` and the stereo association used by `live_tracker_split.py`. The equations use the project's floor-aligned coordinates $(X,Y,H)$, where $H$ is height above the floor and positive upward.
 
 ## 1. Stereo candidate association
 
@@ -110,7 +110,7 @@ A new detection first creates a tentative track. A second consistent measurement
 - a minimum fitted speed;
 - a height above the floor.
 
-The default values are parameters in \`Tracker.__init__\`, not universal physical thresholds. The code uses measured points for this decision so that the filter's own gravity model cannot make a stationary object appear to be falling.
+The default values are parameters in `Tracker.__init__`, not universal physical thresholds. The code uses measured points for this decision so that the filter's own gravity model cannot make a stationary object appear to be falling.
 
 A confirmed track ends when the filtered ball reaches the floor region or when accepted measurements have been absent longer than the configured coast interval.
 
