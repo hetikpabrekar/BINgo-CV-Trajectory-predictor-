@@ -140,14 +140,21 @@ def triangulate(calib, p0, p1):
     P0 = np.hstack([np.eye(3), np.zeros((3, 1))])
     P1 = np.hstack([calib.R, calib.T.reshape(3, 1)])
     h = cv2.triangulatePoints(P0, P1, n0, n1)
-    xyz = (h[:3] / h[3]).T
+    w = h[3]
+    valid = np.all(np.isfinite(h), axis=0) & (np.abs(w) > 1e-12)
+    xyz = np.full((len(w), 3), np.nan, dtype=np.float64)
+    err = np.full(len(w), np.nan, dtype=np.float64)
+    xyz[valid] = (h[:3, valid] / w[valid]).T
 
-    rv, _ = cv2.Rodrigues(calib.R)
-    q0, _ = cv2.projectPoints(xyz.reshape(-1, 1, 3), np.zeros(3), np.zeros(3), calib.K0, calib.d0)
-    q1, _ = cv2.projectPoints(xyz.reshape(-1, 1, 3), rv, calib.T.reshape(3, 1), calib.K1, calib.d1)
-    e0 = np.linalg.norm(q0.reshape(-1, 2) - p0.reshape(-1, 2), axis=1)
-    e1 = np.linalg.norm(q1.reshape(-1, 2) - p1.reshape(-1, 2), axis=1)
-    return xyz, np.maximum(e0, e1)
+    if np.any(valid):
+        rv, _ = cv2.Rodrigues(calib.R)
+        points = xyz[valid].reshape(-1, 1, 3)
+        q0, _ = cv2.projectPoints(points, np.zeros(3), np.zeros(3), calib.K0, calib.d0)
+        q1, _ = cv2.projectPoints(points, rv, calib.T.reshape(3, 1), calib.K1, calib.d1)
+        e0 = np.linalg.norm(q0.reshape(-1, 2) - p0.reshape(-1, 2)[valid], axis=1)
+        e1 = np.linalg.norm(q1.reshape(-1, 2) - p1.reshape(-1, 2)[valid], axis=1)
+        err[valid] = np.maximum(e0, e1)
+    return xyz, err
 
 
 # =====================================================================
