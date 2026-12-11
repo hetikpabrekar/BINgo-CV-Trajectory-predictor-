@@ -1,6 +1,8 @@
 """Synthetic regression tests for stereo geometry and the floor-frame transform."""
 
 import unittest
+import tempfile
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -63,6 +65,34 @@ class StereoGeometryTests(unittest.TestCase):
         self.assertAlmostEqual(float(x[0]), 1.0)
         self.assertAlmostEqual(float(y[0]), 2.0)
         self.assertAlmostEqual(float(height[0]), 1.0)
+
+
+    def test_world_frame_rejects_different_calibration_at_same_resolution(self):
+        world = bc.WorldFrame(np.eye(3), np.zeros(3))
+        changed = bc.Calibration(
+            K0=self.K,
+            d0=np.zeros((5, 1), dtype=np.float64),
+            K1=self.K,
+            d1=np.zeros((5, 1), dtype=np.float64),
+            R=self.R,
+            T=np.array([-0.21, 0.0, 0.0], dtype=np.float64),
+            size=(1280, 720),
+            square_m=0.044,
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "world.npz"
+            world.save(path, self.calib)
+            with self.assertRaisesRegex(SystemExit, "different stereo calibration"):
+                bc.WorldFrame.load(path, changed)
+
+    def test_world_frame_load_accepts_matching_calibration_fingerprint(self):
+        world = bc.WorldFrame(np.eye(3), np.array([0.1, 0.2, 0.3]))
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "world.npz"
+            world.save(path, self.calib)
+            loaded = bc.WorldFrame.load(path, self.calib)
+        self.assertTrue(np.allclose(loaded.R_c0w, world.R_c0w))
+        self.assertTrue(np.allclose(loaded.t_c0w, world.t_c0w))
 
 
 if __name__ == "__main__":
