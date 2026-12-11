@@ -189,9 +189,12 @@ def load_timing(path, disabled):
     off = d["offset_ms"] / 1000.0
     unc = None
     if d.get("drifting"):
-        unc = max(abs(d["min_ms"]), abs(d["max_ms"])) / 2000.0
-        print(f"Timing: offset {d['offset_ms']:+.1f} ms but it DRIFTS ({d['min_ms']:+.0f}..{d['max_ms']:+.0f} ms); "
-              "position noise is increased accordingly.")
+        drift_range_ms = d.get("drift_range_ms")
+        if drift_range_ms is None:
+            drift_range_ms = d["max_ms"] - d["min_ms"]
+        unc = max(0.0, float(drift_range_ms)) / 2000.0
+        print(f"Timing: offset {d['offset_ms']:+.1f} ms but it DRIFTS "
+              f"(grouped range {drift_range_ms:.1f} ms); position noise is increased accordingly.")
     else:
         print(f"Timing: right image older by {d['offset_ms']:+.1f} ms (applied as half-offset on the time stamps).")
     return off, unc
