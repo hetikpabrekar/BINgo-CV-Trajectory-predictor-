@@ -29,7 +29,7 @@ There are two YOLO run directories:
 - `yolov8_model/`
 - `yolov8_model_v2/`
 
-Each contains a `best.pt` and `last.pt` checkpoint, an `args.yaml` run configuration, a `results.csv`, and training/validation plots. The historical `old/README.md` describes the first model as a 47-epoch run and the second as a 300-epoch run on a 14,256-image dataset. The saved run configurations specify a 300-epoch maximum with different early-stopping patience values, which is consistent with an early-stopped first run and a longer second run.
+Each contains a `best.pt` and `last.pt` checkpoint, an `args.yaml` run configuration, a `results.csv`, and training/validation plots. The historical `old/README.md` describes the first model as a 47-epoch run and the second as a 300-epoch run on a 14,256-image dataset. The checked-in CSV logs do not agree with the first figure: `yolov8_model/results.csv` contains epochs 0–96 (97 logged epochs), while `yolov8_model_v2/results.csv` contains epochs 0–299 (300 logged epochs). The two CSV files have identical rows for epochs 0–96, and the run configurations differ in early-stopping patience (50 versus 200). This is consistent with deterministic runs from the same starting configuration using different patience settings, but the files alone do not prove the exact training workflow or checkpoint lineage.
 
 These files establish that training-run artifacts are present in the repository. They do not, by themselves, establish whether those artifacts were copied from the flatypus project, recreated locally, or produced by another contributor. The live tracker uses `yolov8_model/weights/best.pt`; `yolov8_model_v2` is not the default live checkpoint.
 
