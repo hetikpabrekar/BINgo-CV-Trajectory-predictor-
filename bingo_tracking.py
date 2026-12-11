@@ -91,9 +91,14 @@ class KalmanBall:
 
     def update(self, z, sigma_m):
         y, S, H = self.innovation(z, sigma_m)
-        K = self.P @ H.T @ np.linalg.inv(S)
+        R = np.eye(3) * sigma_m ** 2
+        K = np.linalg.solve(S, H @ self.P).T
         self.x = self.x + K @ y
-        self.P = (np.eye(6) - K @ H) @ self.P
+
+        # Joseph form is more numerically robust than (I - K H) P.
+        I_KH = np.eye(6) - K @ H
+        self.P = I_KH @ self.P @ I_KH.T + K @ R @ K.T
+        self.P = 0.5 * (self.P + self.P.T)
 
     @property
     def p(self):
