@@ -33,9 +33,9 @@ The shared camera module uses OpenCV camera coordinates:
 
 The stereo transform is represented by
 
-[
+$
 \mathbf{p}_{c1} = R\mathbf{p}_{c0} + T,
-]
+$
 
 where (R) and (T) map coordinates from camera 0 to camera 1.
 
@@ -70,10 +70,10 @@ This geometric selection helps reject inconsistent detections, but it is not a l
 
 The tracking state is
 
-[
+$
 \mathbf{x} =
 [X,\;Y,\;H,\;v_X,\;v_Y,\;v_H]^T.
-]
+$
 
 The filter predicts position and velocity between measurements using a constant-velocity transition matrix and a known gravity acceleration input. Process uncertainty is parameterized through an acceleration-noise scale. A 3D position measurement updates the state through the measurement model.
 
