@@ -1,7 +1,7 @@
 # YOLO inference outputs
 
-The predict* subfolders contain generated annotated image/video outputs from earlier YOLO inference checks. They are not source code, model checkpoints, or required inputs to the live tracker.
+YOLO inference outputs are generated locally and are not required source files or inputs to the live tracker.
 
-Existing outputs are retained temporarily as development artifacts. Before removing them, review whether any image or video is useful as a portfolio demonstration and copy only selected, approved examples into a documented assets folder.
+Previously committed prediction images and video were removed because they contained private personal media. Keep inference outputs local; do not commit personal photos, videos, or unreviewed test captures.
 
-New inference outputs should be generated locally and not committed by default.
+The repository ignores newly generated inference outputs by default. For a portfolio demonstration, add only deliberately selected, approved, non-sensitive examples to a dedicated assets folder.
