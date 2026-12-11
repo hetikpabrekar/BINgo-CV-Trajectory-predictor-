@@ -1,6 +1,6 @@
 # BINgo — Stereo Vision Ball Tracking and 3D Trajectory Prediction
 
-BINgo is a real-time computer-vision system that estimates the three-dimensional flight of a thrown ball and predicts its landing location. It combines two synchronized camera views, stereo geometry, object detection, state estimation, and forward trajectory simulation in a single measurement pipeline.
+BINgo is a real-time computer-vision system that estimates the three-dimensional flight of a thrown ball and predicts its landing location. It combines two camera views with measured timing-offset compensation, stereo geometry, object detection, state estimation, and forward trajectory simulation in a single measurement pipeline.
 
 The project was developed as an engineering system rather than a standalone detector: camera timing and calibration are treated as part of the measurement model, reconstructed positions are filtered over time, and predicted landings can be evaluated against measured outcomes.
 
@@ -54,7 +54,7 @@ Phone camera 1 ─┘                                  │
 | Trajectory propagation | Integrates gravity with optional quadratic aerodynamic drag. |
 | Evaluation | Compares predicted horizontal landing coordinates with measured or hindsight-derived landing locations. |
 
-For the detailed coordinate conventions and data flow, see [docs/SYSTEM_OVERVIEW.md](docs/SYSTEM_OVERVIEW.md).
+For the detailed coordinate conventions and data flow, see [docs/SYSTEM_OVERVIEW.md](docs/SYSTEM_OVERVIEW.md). The estimator, gating, and trajectory equations are documented in [docs/ALGORITHMS.md](docs/ALGORITHMS.md).
 
 ## Repository guide
 
