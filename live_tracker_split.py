@@ -60,9 +60,13 @@ def pick_pair(calib, cand_l, cand_r):
     pairs = [(a, b) for a in cand_l for b in cand_r]
     pl = np.array([[a[0], a[1]] for a, _ in pairs])
     pr = np.array([[b[0], b[1]] for _, b in pairs])
-    _, err = bc.triangulate(calib, pl, pr)
-    j = int(np.argmin(err))
-    (a, b) = pairs[j]
+    xyz, err = bc.triangulate(calib, pl, pr)
+    valid = np.isfinite(err) & np.all(np.isfinite(xyz), axis=1) & (xyz[:, 2] > 0.0)
+    valid_indices = np.flatnonzero(valid)
+    if not len(valid_indices):
+        return None
+    j = int(valid_indices[np.argmin(err[valid])])
+    a, b = pairs[j]
     return (a[0], a[1]), (b[0], b[1]), min(a[2], b[2])
 
 
