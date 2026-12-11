@@ -6,7 +6,7 @@ Needs (all from the earlier steps, in the same folder):
     stereo_charuco_calibration_split.npz   from calibrate_split_charuco.py
     bingo_world_frame_split.npz            from define_world_frame_split.py
     timing_offset.json                     from check_timing_split.py flash  (optional but recommended)
-    yolov8_model/weights/best.pt           your ball detector
+    a YOLO checkpoint supplied separately via --model
 
 What you see
     Left window : both phone images, the YOLO detection (green circle), the filtered position (yellow),
@@ -222,7 +222,7 @@ def main():
     ap.add_argument("--world", default=bc.DEFAULT_WORLD)
     ap.add_argument("--timing", default="timing_offset.json")
     ap.add_argument("--no-timing", action="store_true")
-    ap.add_argument("--model", default="yolov8_model/weights/best.pt")
+    ap.add_argument("--model", required=True, help="path to a locally available YOLO checkpoint")
     ap.add_argument("--imgsz", type=int, default=640)
     ap.add_argument("--conf", type=float, default=0.25)
     ap.add_argument("--device", default=None, help="mps (Apple GPU) / cpu")
