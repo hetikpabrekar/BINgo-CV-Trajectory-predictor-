@@ -16,6 +16,8 @@ diag_out/
 *.before_adjust.npz
 
 # Local outputs
+runs/detect/*
+!runs/detect/README.md
 *.png
 track_log*.csv
 known_points_report.csv
