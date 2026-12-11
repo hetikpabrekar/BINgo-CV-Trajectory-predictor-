@@ -108,6 +108,16 @@ python3 -m pip install -r requirements.txt
 
 If OpenCV or NumPy are not already available in the environment, install compatible builds as well. On macOS, the live camera code uses OpenCV's AVFoundation capture backend. The `--device mps` option is intended for supported Apple Silicon systems; use a device option supported by your own PyTorch installation.
 
+## Run the regression tests
+
+The tracking core includes numerical checks for ballistic landing prediction, catch-height crossing, drag response, gravity propagation, and Kalman covariance stability.
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the same test suite on pushes to the project branches and on pull requests targeting `main`.
+
 ## Setup and execution
 
 Run commands from the repository root. Keep the scripts and their expected calibration/model paths in place.
