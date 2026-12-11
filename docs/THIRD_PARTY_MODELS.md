@@ -22,15 +22,26 @@ References:
 
 The Roboflow dataset page identifies the dataset as an object-detection dataset and displays an MIT license for that dataset. That dataset license must not be assumed to automatically cover a separately distributed trained checkpoint, its model architecture, or the Ultralytics software used to run it.
 
+## What the repository's training artifacts show
+
+There are two YOLO run directories:
+
+- `yolov8_model/`
+- `yolov8_model_v2/`
+
+Each contains a `best.pt` and `last.pt` checkpoint, an `args.yaml` run configuration, a `results.csv`, and training/validation plots. The historical `old/README.md` describes the first model as a 47-epoch run and the second as a 300-epoch run on a 14,256-image dataset. The saved run configurations specify a 300-epoch maximum with different early-stopping patience values, which is consistent with an early-stopped first run and a longer second run.
+
+These files establish that training-run artifacts are present in the repository. They do not, by themselves, establish whether those artifacts were copied from the flatypus project, recreated locally, or produced by another contributor. The live tracker uses `yolov8_model/weights/best.pt`; `yolov8_model_v2` is not the default live checkpoint.
+
 ## Provenance limitation
 
-The repository contains more than one model directory and more than one checkpoint. The live tracker currently points to `yolov8_model/weights/best.pt`. The checkpoint files have distinct hashes, and the exact binary identity of the active checkpoint has not been independently matched to a public upstream release.
+The exact binary identity of the active checkpoint has not been independently matched to a public upstream release. The checkpoint files in the two model directories have distinct hashes, so they should not be treated as interchangeable.
 
 Accordingly, the defensible statement is:
 
-> The detector is an externally sourced YOLOv8 checkpoint associated by the project's historical notes with the flatypus Trash project and its Roboflow dataset. The exact checkpoint binary and its redistribution terms remain to be verified.
+> The detector and dataset lineage are associated by the historical project documentation with the flatypus Trash project and its Roboflow dataset. The repository also contains two YOLOv8 training-run artifact sets. The precise origin of each checkpoint binary and its redistribution terms remain to be verified.
 
-Do not describe the checkpoint as BINgo-trained or BINgo-original unless training records establish that claim. Do not claim an exact upstream checkpoint match without comparing the binary or a published checksum.
+Do not describe the active checkpoint as a direct upstream download or as a BINgo-trained model until its binary provenance is established. Do not claim an exact upstream checkpoint match without comparing the binary or a published checksum.
 
 ## BINgo-specific engineering work
 
